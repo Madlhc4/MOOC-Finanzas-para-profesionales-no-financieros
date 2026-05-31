@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mooc | Finanzas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #0f172a;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== MENÚ LATERAL ===== */
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #60a5fa, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar a {
+            color: #94a3b8;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar li.active a {
+            color: white;
+            background: rgba(37, 99, 213, 0.15);
+            box-shadow: inset 4px 0 0 var(--primary);
+        }
+
+        /* Botón de menú móvil */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 213, 0.3);
+            z-index: 1000;
+        }
+
+        /* ===== CONTENIDO PRINCIPAL ===== */
+        .main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 50px;
+        }
+
+        section {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Cabecera */
+        .header {
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Tarjetas Estadísticas */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px 24px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f1f5f9;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .card p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Línea de Tiempo (Módulos) */
+        .timeline {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .timeline h2,
+        .evidencias-titulo,
+        .cert-titulo {
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            color: #0f172a;
+        }
+
+        .step {
+            position: relative;
+            border-left: 3px solid #e2e8f0;
+            padding-left: 32px;
+            margin-bottom: 0;
+            padding-bottom: 30px;
+        }
+
+        .step:last-child {
+            border-left: 3px solid transparent;
+            padding-bottom: 0;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 4px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary);
+            transition: background 0.3s ease;
+        }
+
+        .step:hover::before {
+            background: var(--primary);
+        }
+
+        .step h3 {
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+            color: #1e293b;
+        }
+
+        .step p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Filtros de Evidencias */
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Galería Eficiente */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            background: #e2e8f0;
+            aspect-ratio: 16 / 10;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+            display: block;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+
+        /* Secciones Informativas / Certificado */
+        .certificado-box {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .certificado-box img {
+            width: 100%;
+            max-width: 750px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .certificado-box img:hover {
+            transform: scale(1.01);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-item span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-item p {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* ===== MODAL / VISOR RE DISEÑADO ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal img {
+            max-width: 85%;
+            max-height: 85vh;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.open img {
+            transform: scale(1);
+        }
+
+        .cerrar {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            color: #94a3b8;
+            font-size: 40px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .cerrar:hover {
+            color: white;
+        }
+
+        /* ===== RESPONSIVE DISENIO ===== */
+        @media(max-width:992px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 30px 20px;
+                padding-top: 90px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="menu-toggle" id="menuBtn">☰</button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="logo">MoocFinanzas</div>
+        <ul>
+            <li class="active"><a href="#inicio">🏠 Inicio</a></li>
+            <li><a href="#estadisticas">📊 Estadísticas</a></li>
+            <li><a href="#modulos">📚 Módulos</a></li>
+            <li><a href="#evidencias">📸 Evidencias</a></li>
+            <li><a href="#certificado">🏆 Certificado</a></li>
+            <li><a href="#info">ℹ Información</a></li>
+        </ul>
+    </div>
+
+    <div class="main">
+
+        <section id="inicio" class="visible">
+            <div class="header">
+                <h1>Finanzas para Profesionales No Financieros</h1>
+                <p>Portafolio Digital de Mi Curso</p>
+            </div>
+        </section>
+
+        <section id="estadisticas">
+            <div class="stats">
+                <div class="card">
+                    <h2 class="count" data-target="100">0</h2>
+                    <p>Curso Completado</p>
+                </div>
+                <div class="card">
+                    <h2 class="count" data-target="4">0</h2>
+                    <p>Módulos</p>
+                </div>
+                <div class="card">
+                    <h2 class="count" data-target="4">0</h2>
+                    <p>Cuestionarios</p>
+                </div>
+                <div class="card">
+                    <h2 class="count" data-target="5">0</h2>
+                    <p>Horas de Estudio</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="modulos">
+            <div class="timeline">
+                <h2>Módulos del Curso</h2>
+                <div class="step">
+                    <h3>Módulo 1</h3>
+                    <p>Aspectos esenciales sobre finanzas y contabilidad.</p>
+                </div>
+                <div class="step">
+                    <h3>Módulo 2</h3>
+                    <p>Determinación de costos.</p>
+                </div>
+                <div class="step">
+                    <h3>Módulo 3</h3>
+                    <p>Índices financieros.</p>
+                </div>
+                <div class="step">
+                    <h3>Módulo 4</h3>
+                    <p>Valoración.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="evidencias">
+            <h2 class="evidencias-titulo">Evidencias del Portafolio</h2>
+
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">Todas</button>
+                <button class="filter-btn" data-filter="m1">Módulo 1</button>
+                <button class="filter-btn" data-filter="m2">Módulo 2</button>
+                <button class="filter-btn" data-filter="m3">Módulo 3</button>
+                <button class="filter-btn" data-filter="m4">Módulo 4</button>
+            </div>
+
+            <div class="gallery">
+                <div class="gallery-item m1"><img src="imagenes/cap1.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap2.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap3.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap4.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap5.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap6.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap7.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap8.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap9.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap10.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap11.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap12.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m1"><img src="imagenes/cap13.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap14.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap15.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap16.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap17.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap18.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap19.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap20.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap21.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m2"><img src="imagenes/cap22.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap23.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap24.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap25.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap26.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap27.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap28.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap29.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap30.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m3"><img src="imagenes/cap31.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap32.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap33.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap34.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap35.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap36.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap37.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap38.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap39.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap40.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap41.png" class="evidencia" alt="Evidencia"></div>
+                <div class="gallery-item m4"><img src="imagenes/cap42.png" class="evidencia" alt="Evidencia"></div>
+            </div>
+        </section>
+
+        <section id="certificado">
+            <div class="certificado-box">
+                <h2 class="cert-titulo">Certificado Obtenido</h2>
+                <img src="imagenes/certificadoM.png" class="evidencia" alt="Certificado Final">
+            </div>
+        </section>
+
+        <section id="info">
+            <div class="certificado-box">
+                <h2>Información General</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span>Estudiante</span>
+                        <p>María Angélica De La Hoz Cohen</p>
+                    </div>
+                    <div class="info-item">
+                        <span>Plataforma</span>
+                        <p>Coursera</p>
+                    </div>
+                    <div class="info-item">
+                        <span>Universidad</span>
+                        <p>UC Irvine</p>
+                    </div>
+                    <div class="info-item">
+                        <span>Estado</span>
+                        <p>🎉 Finalizado</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="visor" class="modal">
+        <span class="cerrar">&times;</span>
+        <img id="imagenGrande" src="" alt="Vista ampliada">
+    </div>
+
+    <script>
+        // --- 1. MENÚ RESPONSIVE ---
+        const menuBtn = document.getElementById("menuBtn");
+        const sidebar = document.getElementById("sidebar");
+
+        menuBtn.addEventListener("click", (e) => {
+            sidebar.classList.toggle("active");
+            menuBtn.innerText = sidebar.classList.contains("active") ? "✕" : "☰";
+            e.stopPropagation();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (sidebar.classList.contains("active") && !sidebar.contains(e.target)) {
+                sidebar.classList.remove("active");
+                menuBtn.innerText = "☰";
+            }
+        });
+
+        // Cierra el menú móvil al hacer click en una sección
+        document.querySelectorAll(".sidebar a").forEach(link => {
+            link.addEventListener("click", () => {
+                sidebar.classList.remove("active");
+                menuBtn.innerText = "☰";
+            });
+        });
+
+
+        // --- 2. EFECTO ANIMACIÓN SCROLL (REVEAL) Y MENÚ ACTIVO ---
+        const sections = document.querySelectorAll("section");
+        const navLi = document.querySelectorAll(".sidebar ul li");
+
+        const observerOptions = { threshold: 0.2, rootMargin: "0px 0px -10% 0px" };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+
+                    // Activar item en menú lateral
+                    let currentId = entry.target.getAttribute("id");
+                    navLi.forEach(li => {
+                        li.classList.remove("active");
+                        if (li.querySelector("a").getAttribute("href") === `#${currentId}`) {
+                            li.classList.add("active");
+                        }
+                    });
+
+                    // Trigger animación contador si es la sección estadísticas
+                    if (entry.target.id === 'estadisticas') {
+                        startCounters();
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+
+        // --- 3. CONTADORES ANIMADOS ---
+        let countersStarted = false;
+        function startCounters() {
+            if (countersStarted) return;
+            countersStarted = true;
+
+            const counters = document.querySelectorAll(".count");
+            counters.forEach(counter => {
+                const target = +counter.getAttribute("data-target");
+                const duration = 1200; // ms
+                const increment = target / (duration / 16);
+
+                const updateCount = () => {
+                    const value = +counter.innerText.replace('%', '').replace('h', '');
+                    if (value < target) {
+                        let nextValue = Math.ceil(value + increment);
+                        if (nextValue > target) nextValue = target;
+
+                        // Añadir formato original
+                        if (target === 100) counter.innerText = nextValue + "%";
+                        else if (counter.parentElement.innerText.includes("Horas")) counter.innerText = nextValue + "h";
+                        else counter.innerText = nextValue;
+
+                        setTimeout(updateCount, 16);
+                    }
+                };
+                updateCount();
+            });
+        }
+
+
+        // --- 4. FILTRO DINÁMICO DE LA GALERÍA ---
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const galleryItems = document.querySelectorAll(".gallery-item");
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                filterButtons.forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+
+                const filterValue = button.getAttribute("data-filter");
+
+                galleryItems.forEach(item => {
+                    if (filterValue === "all" || item.classList.contains(filterValue)) {
+                        item.style.display = "block";
+                        setTimeout(() => item.style.opacity = "1", 10);
+                    } else {
+                        item.style.opacity = "0";
+                        setTimeout(() => item.style.display = "none", 300);
+                    }
+                });
+            });
+        });
+
+
+        // --- 5. VISOR MODAL CON ANIMACIONES Y ACCESIBILIDAD ---
+        const visor = document.getElementById("visor");
+        const imagenGrande = document.getElementById("imagenGrande");
+        const cerrar = document.querySelector(".cerrar");
+
+        document.querySelectorAll(".evidencia").forEach(img => {
+            img.addEventListener("click", function () {
+                visor.style.display = "flex";
+                setTimeout(() => visor.classList.add("open"), 10);
+                imagenGrande.src = this.src;
+            });
+        });
+
+        const cerrarModal = () => {
+            visor.classList.remove("open");
+            setTimeout(() => visor.style.display = "none", 300);
+        };
+
+        cerrar.addEventListener("click", cerrarModal);
+
+        visor.addEventListener("click", (e) => {
+            if (e.target === visor) cerrarModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && visor.classList.contains("open")) cerrarModal();
+        });
+    </script>
+</body>
+
+</html>
